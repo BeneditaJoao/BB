@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benita Phone Site</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(255, 73, 179, 0.15), transparent 28%),
+        radial-gradient(circle at bottom, rgba(89, 129, 255, 0.18), transparent 32%),
+        linear-gradient(180deg, #040404 0%, #111111 100%);
+      color: white;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
+
+    .phone {
+      position: relative;
+      width: 390px;
+      max-width: 100%;
+      height: 820px;
+      border-radius: 44px;
+      padding: 12px;
+      background: linear-gradient(145deg, #0f0f10, #1b1b1d);
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .phone-shine {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.12),
+        transparent 16%,
+        transparent 84%,
+        rgba(255, 255, 255, 0.08)
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 148px;
+      height: 31px;
+      border-radius: 24px;
+      background: #030303;
+      z-index: 20;
+    }
+
+    .wallpaper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 34px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.28)),
+        url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?q=80&w=1200&auto=format&fit=crop")
+          center/cover no-repeat;
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 12;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px 0 22px;
+      color: rgba(255, 255, 255, 0.96);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .lock-screen,
+    .home-screen,
+    .app-screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .lock-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 100px 24px 36px;
+    }
+
+    .lock-copy {
+      text-align: center;
+      color: white;
+      margin-top: 24px;
+    }
+
+    .lock-date {
+      font-size: 22px;
+      opacity: 0.95;
+      margin-bottom: 8px;
+    }
+
+    .lock-time {
+      font-size: 86px;
+      line-height: 0.95;
+      font-weight: 300;
+      letter-spacing: -0.06em;
+    }
+
+    .lock-tagline {
+      margin-top: 16px;
+      font-size: 14px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+
+    .unlock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .unlock-track {
+      position: relative;
+      width: 100%;
+      height: 66px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        0 12px 28px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .unlock-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .unlock-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #ececec);
+      color: #111111;
+      font-size: 24px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      z-index: 2;
+      transition: transform 0.05s linear;
+    }
+
+    .tiny-skip {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 13px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .home-screen {
+      padding: 72px 18px 22px;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .home-screen-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px 14px;
+      padding: 18px 8px 0;
+    }
+
+    .app-icon-wrap {
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: white;
+    }
+
+    .app-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      box-shadow:
+        0 16px 24px rgba(0, 0, 0, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .app-label {
+      font-size: 12px;
+      font-weight: 500;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock {
+      margin: 0 auto 12px;
+      width: 92%;
+      min-height: 88px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 12px 26px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+    }
+
+    .dock-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.13);
+      color: white;
+      font-size: 24px;
+    }
+
+    .app-screen {
+      border-radius: 28px;
+      animation: appOpen 0.24s ease;
+      overflow: auto;
+      padding: 22px 18px 28px;
+    }
+
+    .app-dark {
+      background: rgba(8, 8, 10, 0.94);
+      color: white;
+      backdrop-filter: blur(16px);
+    }
+
+    .music-screen {
+      color: white;
+      background:
+        radial-gradient(circle at top, rgba(255, 111, 160, 0.28), transparent 28%),
+        radial-gradient(circle at bottom, rgba(104, 118, 255, 0.26), transparent 34%),
+        rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(16px);
+    }
+
+    .mail-screen {
+      color: white;
+      background:
+        linear-gradient(180deg, rgba(28, 40, 66, 0.95), rgba(10, 12, 22, 0.96));
+      backdrop-filter: blur(16px);
+    }
+
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 22px;
+      margin-bottom: 18px;
+    }
+
+    .app-topbar h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.03em;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      font-size: 16px;
+    }
+
+    .photos-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .photos-header h2,
+    .music-card h2,
+    .mail-card h2 {
+      margin: 4px 0 0;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-bottom: 40px;
+    }
+
+    .photo-tile {
+      padding: 0;
+      background: transparent;
+      border-radius: 18px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+    }
+
+    .photo-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .music-card,
+    .mail-card {
+      margin-top: 26px;
+      border-radius: 28px;
+      padding: 24px 18px 22px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+        0 18px 28px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(24px);
+    }
+
+    .album-art {
+      width: 94px;
+      height: 94px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ff5a7a, #6f6dff);
+      box-shadow: 0 16px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .mail-icon-big {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+
+    .app-copy {
+      margin: 12px 0 18px;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .embed-wrap {
+      margin-top: 18px;
+    }
+
+    .mail-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .mail-form input {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 14px;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      outline: none;
+    }
+
+    .mail-form input::placeholder {
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .mail-form button {
+      border-radius: 16px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #85b9ff, #d38fff);
+      color: #111;
+      font-weight: 700;
+    }
+
+    .tiny-muted {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.66);
+    }
+
+    .center-text {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 20;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      place-items: center;
+      padding: 24px;
+      z-index: 999;
+    }
+
+    .lightbox.show {
+      display: grid;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      width: min(92vw, 520px);
+      max-height: 88vh;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #111;
+    }
+
+    .lightbox-inner img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 88vh;
+      object-fit: contain;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(1.01);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes appOpen {
+      from {
+        opacity: 0;
+        transform: scale(0.98) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @media (max-width: 430px) {
+      body {
+        padding: 0;
+      }
+
+      .phone {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        padding: 0;
+      }
+
+      .wallpaper {
+        border-radius: 0;
+      }
+
+      .notch {
+        top: 8px;
+      }
+
+      .home-indicator {
+        bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="phone">
+      <div class="phone-shine"></div>
+      <div class="notch"></div>
+
+      <div class="wallpaper">
+        <div class="status-bar">
+          <span id="statusTime">12:00</span>
+          <span>📶 5G 🔋</span>
+        </div>
+
+        <section class="lock-screen" id="lockScreen">
+          <div class="lock-copy">
+            <div class="lock-date" id="lockDate">Friday, March 12</div>
+            <div class="lock-time" id="lockTime">12:00</div>
+            <div class="lock-tagline">swipe into my world</div>
+          </div>
+
+          <div class="unlock-wrap">
+            <div class="unlock-track" id="unlockTrack">
+              <span class="unlock-label">slide to unlock</span>
+              <button class="unlock-thumb" id="unlockThumb">→</button>
+            </div>
+
+            <button class="tiny-skip" id="tapUnlock">tap to unlock</button>
+          </div>
+        </section>
+
+        <section class="home-screen hidden" id="homeScreen">
+          <div class="home-screen-inner" id="homeContent">
+            <div class="apps-grid" id="appsGrid">
+              <button class="app-icon-wrap" data-app="music">
+                <div class="app-icon" style="background: linear-gradient(135deg, #ff5a7a, #ff884d);">🎵</div>
+                <span class="app-label">Music</span>
+              </button>
+
+              <button class="app-icon-wrap" data-app="photos">
+                <div class="app-icon" style="background: linear-gradient(135deg, #ff5fc9, #ffd76d);">🌸</div>
+                <span class="app-label">Photos</span>
+              </button>
+
+              <button class="app-icon-wrap" data-link="https://www.tiktok.com/@benitaj.02?_r=1&_t=ZN-94Zr4ISFEHu">
+                <div class="app-icon" style="background: linear-gradient(135deg, #111111, #2d2d2d);">🎬</div>
+                <span class="app-label">TikTok</span>
+              </button>
+
+              <button class="app-icon-wrap" data-link="https://www.instagram.com/benitaj_02?igsh=M3Fueng2YWFqczF6&utm_source=qr">
+                <div class="app-icon" style="background: linear-gradient(135deg, #7a5cff, #ff4db8);">📸</div>
+                <span class="app-label">Instagram</span>
+              </button>
+
+              <button class="app-icon-wrap" data-link="https://snapchat.com/t/JqqbpzDq">
+                <div class="app-icon" style="background: linear-gradient(135deg, #ffe600, #ffd200); color: #111;">👻</div>
+                <span class="app-label">Snapchat</span>
+              </button>
+
+              <button class="app-icon-wrap" data-app="mail">
+                <div class="app-icon" style="background: linear-gradient(135deg, #5da7ff, #8fd0ff);">💌</div>
+                <span class="app-label">Mail</span>
+              </button>
+            </div>
+
+            <div class="dock">
+              <button class="dock-icon" data-app="photos">📷</button>
+              <button class="dock-icon" data-app="music">🎧</button>
+              <button class="dock-icon" data-app="mail">✉️</button>
+              <button class="dock-icon" data-link="https://www.instagram.com/benitaj_02?igsh=M3Fueng2YWFqczF6&utm_source=qr">✨</button>
+            </div>
+          </div>
+
+          <div class="app-screen app-dark hidden" id="photosApp">
+            <div class="app-topbar">
+              <h1>Photos</h1>
+              <button class="close-btn" data-close>✕</button>
+            </div>
+
+            <div class="photos-header">
+              <div>
+                <div class="tiny-muted">Library</div>
+                <h2>Your Photos</h2>
+              </div>
+              <div class="pill">Recents</div>
+            </div>
+
+            <div class="photos-grid" id="photosGrid"></div>
+          </div>
+
+          <div class="app-screen music-screen hidden" id="musicApp">
+            <div class="app-topbar">
+              <h1>Music</h1>
+              <button class="close-btn" data-close>✕</button>
+            </div>
+
+            <div class="music-card">
+              <div class="album-art">♫</div>
+              <div class="tiny-muted">Now playing your vibe</div>
+              <h2>Your Music</h2>
+              <p class="app-copy">
+                Put your own Spotify embed link in the code later and this bit becomes your actual artist or playlist page.
+              </p>
+
+              <div class="embed-wrap">
+                <iframe
+                  title="Spotify player"
+                  style="border:0;border-radius:22px;"
+                  src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4dyzvuaRJ0n?utm_source=generator"
+                  width="100%"
+                  height="352"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-screen mail-screen hidden" id="mailApp">
+            <div class="app-topbar">
+              <h1>Mail</h1>
+              <button class="close-btn" data-close>✕</button>
+            </div>
+
+            <div class="mail-card">
+              <div class="mail-icon-big">✉️</div>
+              <h2>Join the list</h2>
+              <p class="app-copy">
+                This sends people to your Mailchimp signup without making your site look dry and dusty.
+              </p>
+
+              <form
+                action="https://gmail.us22.list-manage.com/subscribe/post?u=815b722db1c85e1a15d297bc3&id=cf9e10ddce&f_id=00d9e2e1f0"
+                method="post"
+                target="_blank"
+                class="mail-form"
+              >
+                <input type="email" name="EMAIL" placeholder="Email address" required />
+                <input type="text" name="FNAME" placeholder="First name" />
+                <button type="submit">Subscribe</button>
+              </form>
+
+              <div class="tiny-muted center-text">
+                Cute, clean, and actually useful.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="home-indicator"></div>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose">✕</button>
+      <img id="lightboxImg" src="" alt="Selected photo" />
+    </div>
+  </div>
+
+  <script>
+    const PHOTO_IMAGES = [
+      "https://drive.google.com/thumbnail?id=1tpzBlSfGqa78-pegYQIxbaCWNZmqnEhZ&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1nLZ21fH5Ln2omsKzkRoUTJPMBj13_Mgh&sz=w1200",
+      "https://drive.google.com/thumbnail?id=10O2nLNJVyXVjAXoN1ZWgyROrFUsQJjdh&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1iJtJJRFKFUCKiAZq-pElX8M__Q7E2aFm&sz=w1200",
+      "https://drive.google.com/thumbnail?id=1_pZqMoSnY9Okap51nq_8D24eY4kVAqFT&sz=w1200"
+    ];
+
+    const statusTime = document.getElementById("statusTime");
+    const lockTime = document.getElementById("lockTime");
+    const lockDate = document.getElementById("lockDate");
+    const lockScreen = document.getElementById("lockScreen");
+    const homeScreen = document.getElementById("homeScreen");
+    const tapUnlock = document.getElementById("tapUnlock");
+    const unlockTrack = document.getElementById("unlockTrack");
+    const unlockThumb = document.getElementById("unlockThumb");
+
+    const homeContent = document.getElementById("homeContent");
+    const photosApp = document.getElementById("photosApp");
+    const musicApp = document.getElementById("musicApp");
+    const mailApp = document.getElementById("mailApp");
+
+    const photosGrid = document.getElementById("photosGrid");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    let unlocked = false;
+    let dragging = false;
+    let thumbX = 0;
+
+    function updateClock() {
+      const now = new Date();
+      const timeText = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      const dateText = now.toLocaleDateString([], {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
+
+      statusTime.textContent = timeText;
+      lockTime.textContent = timeText;
+      lockDate.textContent = dateText;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function showHome() {
+      unlocked = true;
+      lockScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+      closeAllApps();
+      homeContent.classList.remove("hidden");
+    }
+
+    tapUnlock.addEventListener("click", showHome);
+
+    function closeAllApps() {
+      photosApp.classList.add("hidden");
+      musicApp.classList.add("hidden");
+      mailApp.classList.add("hidden");
+      homeContent.classList.remove("hidden");
+    }
+
+    function openApp(app) {
+      closeAllApps();
+      homeContent.classList.add("hidden");
+
+      if (app === "photos") photosApp.classList.remove("hidden");
+      if (app === "music") musicApp.classList.remove("hidden");
+      if (app === "mail") mailApp.classList.remove("hidden");
+    }
+
+    document.querySelectorAll("[data-app]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const app = button.getAttribute("data-app");
+        openApp(app);
+      });
+    });
+
+    document.querySelectorAll("[data-link]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const link = button.getAttribute("data-link");
+        window.open(link, "_blank", "noopener,noreferrer");
+      });
+    });
+
+    document.querySelectorAll("[data-close]").forEach((button) => {
+      button.addEventListener("click", () => {
+        closeAllApps();
+      });
+    });
+
+    PHOTO_IMAGES.forEach((src, i) => {
+      const btn = document.createElement("button");
+      btn.className = "photo-tile";
+      btn.setAttribute("aria-label", "Open photo " + (i + 1));
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "Photo " + (i + 1);
+
+      btn.appendChild(img);
+      btn.addEventListener("click", () => {
+        lightboxImg.src = src;
+        lightbox.classList.add("show");
+      });
+
+      photosGrid.appendChild(btn);
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.classList.remove("show");
+    });
+
+    lightboxClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      lightbox.classList.remove("show");
+    });
+
+    document.querySelector(".lightbox-inner").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    function getMaxThumbX() {
+      return Math.max(0, unlockTrack.offsetWidth - unlockThumb.offsetWidth - 8);
+    }
+
+    function setThumbPosition(x) {
+      thumbX = x;
+      unlockThumb.style.transform = `translateX(${x}px)`;
+    }
+
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+
+      const maxThumbX = getMaxThumbX();
+
+      if (thumbX > maxThumbX * 0.72) {
+        setThumbPosition(maxThumbX);
+        setTimeout(() => {
+          setThumbPosition(0);
+          showHome();
+        }, 140);
+      } else {
+        setThumbPosition(0);
+      }
+    }
+
+    function handleMove(clientX) {
+      if (!dragging || unlocked) return;
+
+      const rect = unlockTrack.getBoundingClientRect();
+      const thumbWidth = unlockThumb.offsetWidth;
+      let nextX = clientX - rect.left - thumbWidth / 2;
+      const limit = rect.width - thumbWidth - 8;
+
+      if (nextX < 0) nextX = 0;
+      if (nextX > limit) nextX = limit;
+
+      setThumbPosition(nextX);
+    }
+
+    unlockThumb.addEventListener("mousedown", () => {
+      dragging = true;
+    });
+
+    unlockThumb.addEventListener("touchstart", () => {
+      dragging = true;
+    }, { passive: true });
+
+    window.addEventListener("mousemove", (e) => {
+      handleMove(e.clientX);
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!e.touches[0]) return;
+      handleMove(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("mouseup", finishDrag);
+    window.addEventListener("touchend", finishDrag);
+  </script>
+</body>
+</html>
